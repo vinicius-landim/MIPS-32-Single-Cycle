@@ -14,7 +14,10 @@ module mips_processor(
     logic [31:0] write_back_data;
     logic [31:0] hd_in, hd_data;
     logic [31:0] kernel_pc;
+    logic [31:0] excp_pc;
     logic [31:0] dm_base;
+    logic [31:0] quantum;
+    logic [31:0] sysreg_data;
     logic [13:0] dm_addr;
     logic [10:0] im_base;
     logic [10:0] im_read_addr;
@@ -26,11 +29,11 @@ module mips_processor(
     logic flag_regwrite, flag_jump, flag_alu_src, flag_memwrite, flag_memread, flag_instwrite;
     logic flag_jumpreg, flag_branch, flag_io_stall;
     logic flag_zero, flag_less;
-    logic flag_hdread;
+    logic flag_hdread, flag_hdaddr, flag_hdwrite;
     logic flag_runp;
     logic flag_endp;
     logic flag_sysmode;
-    logic flag_setbase;
+    logic flag_wsysreg;
 
     pc_update_logic pc_update_logic(
         .pc_current(pc_addr),
@@ -77,20 +80,26 @@ module mips_processor(
         .instwrite(flag_instwrite),
         .runp(flag_runp),
         .endp(flag_endp),
-        .setbase(flag_setbase)
+        .wsysreg(flag_wsysreg)
     );
 
     system_registers system_registers(
         .clk(clk),
         .reset(reset),
-        .in_dm_base(reg1_data),
-        .in_kernel_pc(pc_addr + 1),
+        .in_sysreg_data(reg1_data),
+        .in_kernel_pc(pc_next_addr),
+        .in_excp_pc(pc_next_addr),
+        .in_sysreg_addr(inst[31:26]),
         .flag_runp(flag_runp),
         .flag_endp(flag_endp),
-        .flag_setbase(flag_setbase),
+        .flag_quantum_intrp(1'b0),
+        .flag_wsysreg(flag_wsysreg),
         .sys_mode(flag_sysmode),
         .out_dm_base(dm_base),
-        .out_kernel_pc(kernel_pc)
+        .out_kernel_pc(kernel_pc),
+        .out_excp_pc(excp_pc),
+        .out_quantum(quantum),
+        .out_sysreg_data(sysreg_data)
     );
 
     assign im_base = flag_sysmode ? 11'd1024 : 11'd0;
@@ -205,6 +214,7 @@ module mips_processor(
         .input_data(input_data),
         .rs_data(reg1_data),
         .hd_data(hd_data),
+        .sysreg_data(sysreg_data),
         .mux_out(write_back_data)
     );
 
