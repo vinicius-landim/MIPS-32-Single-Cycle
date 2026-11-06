@@ -34,6 +34,7 @@ module mips_processor(
     logic flag_endp;
     logic flag_sysmode;
     logic flag_wsysreg;
+    logic flag_quantum_intrp;
 
     pc_update_logic pc_update_logic(
         .pc_current(pc_addr),
@@ -83,6 +84,15 @@ module mips_processor(
         .wsysreg(flag_wsysreg)
     );
 
+    timer timer(
+        .clk(clk),
+        .reset(reset),
+        .sys_mode(flag_sysmode),
+        .io_stall(flag_io_stall),
+        .quantum(quantum),
+        .quantum_intrp(flag_quantum_intrp)
+    );
+
     system_registers system_registers(
         .clk(clk),
         .reset(reset),
@@ -92,7 +102,7 @@ module mips_processor(
         .in_sysreg_addr(inst[31:26]),
         .flag_runp(flag_runp),
         .flag_endp(flag_endp),
-        .flag_quantum_intrp(1'b0),
+        .flag_quantum_intrp(flag_quantum_intrp),
         .flag_wsysreg(flag_wsysreg),
         .sys_mode(flag_sysmode),
         .out_dm_base(dm_base),

@@ -1,5 +1,5 @@
 module system_registers #(
-    parameter logic [31:0] DEFAULT_QUANTUM = 32'd20
+    parameter logic [31:0] DEFAULT_QUANTUM = 32'd0
 )(
     input logic clk, reset,
     input logic [31:0] in_sysreg_data,
