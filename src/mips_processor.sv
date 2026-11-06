@@ -53,8 +53,11 @@ module mips_processor(
         .halt(flag_halt),
         .clk_manual(btn_io),
         .io_stall(flag_io_stall),
+        .flag_runp(flag_runp),
         .flag_endp(flag_endp),
+        .flag_quantum_intrp(flag_quantum_intrp),
         .kernel_pc(kernel_pc),
+        .excp_pc(excp_pc),
         .pc_in(pc_next_addr),
         .pc_out(pc_addr)
     );
@@ -87,7 +90,8 @@ module mips_processor(
     timer timer(
         .clk(clk),
         .reset(reset),
-        .sys_mode(flag_sysmode),
+        .flag_sys_mode(flag_sysmode),
+        .flag_runp(flag_runp),
         .io_stall(flag_io_stall),
         .quantum(quantum),
         .quantum_intrp(flag_quantum_intrp)
@@ -99,7 +103,7 @@ module mips_processor(
         .in_sysreg_data(reg1_data),
         .in_kernel_pc(pc_next_addr),
         .in_excp_pc(pc_next_addr),
-        .in_sysreg_addr(inst[31:26]),
+        .in_sysreg_addr(inst[15:0]),
         .flag_runp(flag_runp),
         .flag_endp(flag_endp),
         .flag_quantum_intrp(flag_quantum_intrp),
