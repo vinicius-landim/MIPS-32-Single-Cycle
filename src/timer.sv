@@ -18,6 +18,6 @@ module timer(
             count_reg <= count_reg + 32'd1;
     end
 
-    assign quantum_intrp = (flag_sys_mode == USER_MODE) && !io_stall && (quantum != 32'd0) && (count_reg >= quantum-1);
+    assign quantum_intrp = (count_reg >= quantum-1) && (flag_sys_mode == USER_MODE) && !io_stall && (quantum != 32'd0);
 
 endmodule
