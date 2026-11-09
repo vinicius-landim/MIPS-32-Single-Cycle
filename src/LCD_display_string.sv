@@ -23,20 +23,24 @@ module LCD_display_string (
     reg    [7:0]  out;
  
     // Codigos das mensagens
-    localparam LCD_START          = 32'd1,
-               LCD_MENU           = 32'd2,
-               LCD_SINGLE_TASKING = 32'd3,
-               LCD_MULTI_TASKING  = 32'd4,
-               LCD_ERROR          = 32'd5,
-               LCD_SELECT_PROC    = 32'd6,
-               LCD_PROC_FINISHED  = 32'd7,
-               LCD_LIST_BEGIN     = 32'd8,
-               LCD_LIST_PROGRAM   = 32'd9,
-               LCD_LIST_END       = 32'd10,
-               LCD_PROCS_MENU     = 32'd11,
-               LCD_RENAME_NEWNAME = 32'd12,
-               LCD_RENAME_SUCCESS = 32'd13,
-               LCD_DELETE_SUCCESS = 32'd14;
+    localparam LCD_START             = 32'd1,
+               LCD_MENU              = 32'd2,
+               LCD_PROC_RUNNING      = 32'd3,
+               LCD_MULTI_TASKING     = 32'd4,
+               LCD_ERROR             = 32'd5,
+               LCD_SELECT_PROG       = 32'd6,
+               LCD_PROC_FINISHED     = 32'd7,
+               LCD_LIST_BEGIN        = 32'd8,
+               LCD_LIST_PROGRAM      = 32'd9,
+               LCD_LIST_END          = 32'd10,
+               LCD_PROCS_MENU        = 32'd11,
+               LCD_RENAME_NEWNAME    = 32'd12,
+               LCD_RENAME_SUCCESS    = 32'd13,
+               LCD_DELETE_SUCCESS    = 32'd14,
+               LCD_NUM_PROCS         = 32'd15,
+               LCD_PROGRAM_PUSH      = 32'd16,
+               LCD_MTASK_END         = 32'd17,
+               LCD_MTASK_SELECT_PROC = 32'd18;
  
     // ---------- arg em decimal ----------
     wire [3:0] ten_thousands_digit, thousands_digit, hundreds_digit;
@@ -78,7 +82,7 @@ module LCD_display_string (
                 message_text = {"1-Exec  2-Multi ",
                                 "3-Progs 4-Lista "};
  
-            LCD_SINGLE_TASKING: begin    // arg = programa escolhido
+            LCD_PROC_RUNNING: begin    // arg = programa escolhido
                 message_text = {"Executando      ",
                                 "Processo:  #####"};
                 show_value = 1'b1;
@@ -102,8 +106,8 @@ module LCD_display_string (
                 show_value = 1'b1;
             end
  
-            LCD_SELECT_PROC: begin
-                message_text = {"Selecione proc. ",
+            LCD_SELECT_PROG: begin
+                message_text = {"Selecione prog. ",
                                 "ID:             "};
             end
 
@@ -144,6 +148,28 @@ module LCD_display_string (
             LCD_DELETE_SUCCESS: begin
                 message_text = {"Proc. deletado  ",
                                 "ID:        #####"};
+                show_value = 1'b1;
+            end
+
+            LCD_NUM_PROCS: begin
+                message_text = {"Insira o num de ",
+                                "progs   [1, 10] "};
+            end
+
+            LCD_PROGRAM_PUSH: begin
+                message_text = {"Prog. adicionado",
+                                "ID:         ####"};
+                show_value = 1'b1;
+            end
+
+            LCD_MTASK_END       : begin
+                message_text = {"Todos os progs  ",
+                                "foram executados"};
+            end
+
+            LCD_MTASK_SELECT_PROC: begin
+                message_text = {"Selecione prog. ",
+                                "Proc. ID:       "};
                 show_value = 1'b1;
             end
 
