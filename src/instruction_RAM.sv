@@ -1,6 +1,6 @@
 module instruction_RAM #(
 	parameter init_file = "rom_init.mif", 
-	parameter ADDR_WIDTH=11
+	parameter ADDR_WIDTH=12
 ) (
 	input [31:0] inst_in,
 	input [ADDR_WIDTH-1:0] read_addr, write_addr,
