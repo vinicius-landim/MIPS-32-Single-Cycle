@@ -40,7 +40,9 @@ module LCD_display_string (
                LCD_NUM_PROCS         = 32'd15,
                LCD_PROGRAM_PUSH      = 32'd16,
                LCD_MTASK_END         = 32'd17,
-               LCD_MTASK_SELECT_PROC = 32'd18;
+               LCD_MTASK_SELECT_PROC = 32'd18,
+               LCD_KERNEL_INPUT      = 32'd19,
+               LCD_KERNEL_OUTPUT     = 32'd20;
  
     // ---------- arg em decimal ----------
     wire [3:0] ten_thousands_digit, thousands_digit, hundreds_digit;
@@ -169,6 +171,18 @@ module LCD_display_string (
 
             LCD_MTASK_SELECT_PROC: begin
                 message_text = {"Selecione prog. ",
+                                "Proc. ID:       "};
+                show_value = 1'b1;
+            end
+
+            LCD_KERNEL_INPUT: begin
+                message_text = {"Insira o valor  ",
+                                "Proc. ID:       "};
+                show_value = 1'b1;
+            end
+            
+            LCD_KERNEL_OUTPUT: begin
+                message_text = {"Saída           ",
                                 "Proc. ID:       "};
                 show_value = 1'b1;
             end
