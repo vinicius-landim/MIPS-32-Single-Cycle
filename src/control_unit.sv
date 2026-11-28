@@ -20,7 +20,9 @@ module control_unit(
     output logic instwrite,
     output logic runp,
     output logic endp,
-    output logic wsysreg
+    output logic wsysreg,
+    output logic sysin,
+    output logic sysout
 );
 
     parameter   R_TYPE  = 6'b000000,
@@ -52,7 +54,9 @@ module control_unit(
                 OLCDW   = 6'b011010,
                 HDA     = 6'b011011,
                 HDW     = 6'b011100,
-                MFSR    = 6'b011101;
+                MFSR    = 6'b011101,
+                SYSIN   = 6'b011110,
+                SYSOUT  = 6'b011111;
 
     always_comb begin
         writeback   = 3'b000;
@@ -76,6 +80,8 @@ module control_unit(
         runp        = 0;
         endp        = 0;
         wsysreg     = 0;
+        sysin       = 0;
+        sysout      = 0;
 
         case(inst_op)
             R_TYPE: begin
@@ -249,6 +255,14 @@ module control_unit(
                 writeback = 3'b110;
                 regdst    = 2'b01;
                 regwrite  = 1;
+            end
+
+            SYSIN: begin
+                sysin = 1;
+            end
+
+            SYSOUT: begin
+                sysout = 1;
             end
 
             default: begin
