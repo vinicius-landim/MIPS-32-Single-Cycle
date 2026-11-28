@@ -10,6 +10,7 @@ module system_registers #(
     input logic flag_endp,
     input logic flag_quantum_intrp,
     input logic flag_wsysreg,
+    input logic flag_sysin, flag_sysout,
     output logic sys_mode,
     output logic [31:0] out_dm_base,
     output logic [31:0] out_kernel_pc,
@@ -23,7 +24,8 @@ module system_registers #(
     localparam logic [3:0] EXCP_NONE = 4'd0,
                            EXCP_ENDP = 4'd1,
                            EXCP_PREEMPTION = 4'd2,
-                           EXCP_IO = 4'd3;
+                           EXCP_OUT = 4'd3,
+                           EXCP_IN = 4'd4;
 
     localparam logic [15:0] SR_EXCP_PC = 16'd0,
                             SR_EXCP = 16'd1,
@@ -55,6 +57,16 @@ module system_registers #(
             else if (flag_endp) begin
                 sys_mode_reg <= KERNEL_MODE;
                 excp_id_reg  <= EXCP_ENDP;
+            end
+            else if (flag_sysout) begin
+                sys_mode_reg <= KERNEL_MODE;
+                excp_id_reg <= EXCP_OUT;
+                excp_pc_reg  <= in_excp_pc;
+            end
+            else if (flag_sysin) begin
+                sys_mode_reg <= KERNEL_MODE;
+                excp_id_reg <= EXCP_IN;
+                excp_pc_reg  <= in_excp_pc;
             end
             else if (flag_quantum_intrp && sys_mode_reg == USER_MODE) begin
                 sys_mode_reg <= KERNEL_MODE;
