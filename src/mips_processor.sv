@@ -19,8 +19,8 @@ module mips_processor(
     logic [31:0] quantum;
     logic [31:0] sysreg_data;
     logic [13:0] dm_addr;
-    logic [10:0] im_base;
-    logic [10:0] im_read_addr;
+    logic [11:0] im_base;
+    logic [11:0] im_read_addr;
     logic [9:0]  hd_track, hd_sector;
     logic [4:0] write_reg_addr;
     logic [3:0] flag_alu_operation;
@@ -30,11 +30,11 @@ module mips_processor(
     logic flag_jumpreg, flag_branch, flag_io_stall;
     logic flag_zero, flag_less;
     logic flag_hdread, flag_hdaddr, flag_hdwrite;
-    logic flag_runp;
-    logic flag_endp;
+    logic flag_runp, flag_endp;
     logic flag_sysmode;
     logic flag_wsysreg;
     logic flag_quantum_intrp;
+    logic flag_sysin, flag_sysout;
 
     pc_update_logic pc_update_logic(
         .pc_current(pc_addr),
@@ -56,6 +56,8 @@ module mips_processor(
         .flag_runp(flag_runp),
         .flag_endp(flag_endp),
         .flag_quantum_intrp(flag_quantum_intrp),
+        .flag_sysin(flag_sysin),
+        .flag_sysout(flag_sysout),
         .kernel_pc(kernel_pc),
         .excp_pc(excp_pc),
         .pc_in(pc_next_addr),
@@ -84,7 +86,9 @@ module mips_processor(
         .instwrite(flag_instwrite),
         .runp(flag_runp),
         .endp(flag_endp),
-        .wsysreg(flag_wsysreg)
+        .wsysreg(flag_wsysreg),
+        .sysin(flag_sysin),
+        .sysout(flag_sysout)
     );
 
     timer timer(
@@ -108,6 +112,8 @@ module mips_processor(
         .flag_endp(flag_endp),
         .flag_quantum_intrp(flag_quantum_intrp),
         .flag_wsysreg(flag_wsysreg),
+        .flag_sysin(flag_sysin),
+        .flag_sysout(flag_sysout),
         .sys_mode(flag_sysmode),
         .out_dm_base(dm_base),
         .out_kernel_pc(kernel_pc),
@@ -116,14 +122,14 @@ module mips_processor(
         .out_sysreg_data(sysreg_data)
     );
 
-    assign im_base = flag_sysmode ? 11'd1024 : 11'd0;
-    assign im_read_addr = {flag_sysmode, pc_addr[9:0]}; //1024 + pc
+    assign im_base = flag_sysmode ? 12'd2048 : 12'd0;
+    assign im_read_addr = flag_sysmode ? 12'd2048 + {2'b00, pc_addr[9:0]} : {1'b0, pc_addr[10:0]};
 
     instruction_RAM instruction_memory(
         .read_clock(read_clk),
         .write_clock(clk),
         .read_addr(im_read_addr),
-        .write_addr(alu_data[10:0]),
+        .write_addr(alu_data[11:0]),
         .flag_instwrite(flag_instwrite),
         .inst_in(reg2_data),
         .inst_out(inst)
