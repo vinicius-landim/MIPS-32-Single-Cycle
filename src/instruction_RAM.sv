@@ -1,5 +1,5 @@
 module instruction_RAM #(
-	parameter init_file = "rom_init.mif", 
+	// parameter init_file = "ram_init.mif", 
 	parameter ADDR_WIDTH=12
 ) (
 	input [31:0] inst_in,
@@ -10,9 +10,9 @@ module instruction_RAM #(
 
 	logic [31:0] ram[2**ADDR_WIDTH-1:0];
 	
-	initial begin
-		$readmemb(init_file, ram);
-	end
+	// initial begin
+	// 	$readmemb(init_file, ram);
+	// end
 	
 	always @ (posedge write_clock)
 	begin
