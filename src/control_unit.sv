@@ -22,7 +22,8 @@ module control_unit(
     output logic endp,
     output logic wsysreg,
     output logic sysin,
-    output logic sysout
+    output logic sysout,
+    output logic biosend
 );
 
     parameter   R_TYPE  = 6'b000000,
@@ -56,7 +57,8 @@ module control_unit(
                 HDW     = 6'b011100,
                 MFSR    = 6'b011101,
                 SYSIN   = 6'b011110,
-                SYSOUT  = 6'b011111;
+                SYSOUT  = 6'b011111,
+                BIOSEND = 6'b100000;
 
     always_comb begin
         writeback   = 3'b000;
@@ -82,6 +84,7 @@ module control_unit(
         wsysreg     = 0;
         sysin       = 0;
         sysout      = 0;
+        biosend     = 0;
 
         case(inst_op)
             R_TYPE: begin
@@ -263,6 +266,10 @@ module control_unit(
 
             SYSOUT: begin
                 sysout = 1;
+            end
+
+            BIOSEND: begin
+                biosend = 1;
             end
 
             default: begin
