@@ -11,7 +11,9 @@ module system_registers #(
     input logic flag_quantum_intrp,
     input logic flag_wsysreg,
     input logic flag_sysin, flag_sysout,
+    input logic flag_biosend,
     output logic sys_mode,
+    output logic bios_mode,
     output logic [31:0] out_dm_base,
     output logic [31:0] out_kernel_pc,
     output logic [31:0] out_excp_pc,
@@ -31,9 +33,11 @@ module system_registers #(
                             SR_EXCP = 16'd1,
                             SR_KERNEL_PC = 16'd2,
                             SR_DM_BASE = 16'd3,
-                            SR_QUANTUM = 16'd4;
+                            SR_QUANTUM = 16'd4,
+                            SR_BIOS_MODE = 16'd5;
 
     logic sys_mode_reg;
+    logic bios_mode_reg;
     logic [31:0] dm_base_reg;
     logic [31:0] kernel_pc_reg;
     logic [31:0] excp_pc_reg;
@@ -43,6 +47,7 @@ module system_registers #(
     always_ff @(posedge clk or posedge reset) begin
         if (reset) begin
             sys_mode_reg  <= KERNEL_MODE;
+            bios_mode_reg <= 1'b1;
             dm_base_reg   <= 32'b0;
             kernel_pc_reg <= 32'b0;
             excp_pc_reg   <= 32'b0;
@@ -50,7 +55,10 @@ module system_registers #(
             excp_id_reg   <= EXCP_NONE;
         end
         else begin
-            if (flag_runp) begin
+            if (flag_biosend) begin
+                bios_mode_reg <= 1'b0;
+            end
+            else if (flag_runp) begin
                 sys_mode_reg  <= USER_MODE;
                 kernel_pc_reg <= in_kernel_pc;
             end
@@ -91,11 +99,13 @@ module system_registers #(
             SR_KERNEL_PC: out_sysreg_data = kernel_pc_reg;
             SR_DM_BASE: out_sysreg_data = dm_base_reg;
             SR_QUANTUM: out_sysreg_data = quantum_reg;
+            SR_BIOS_MODE: out_sysreg_data = {31'b0, bios_mode_reg};
             default: out_sysreg_data = 32'b0;
         endcase
     end
 
     assign sys_mode = sys_mode_reg;
+    assign bios_mode = bios_mode_reg;
     assign out_dm_base = dm_base_reg;
     assign out_kernel_pc = kernel_pc_reg;
     assign out_excp_pc = excp_pc_reg;
