@@ -9,7 +9,7 @@ module mips_processor(
     logic [31:0] pc_addr;
     logic [31:0] pc_next_addr;
     logic [31:0] reg2_data;
-    logic [31:0] inst;
+    logic [31:0] im_inst, bios_inst, inst;
     logic [31:0] inst_imm_extended, alu_Y , mem_data, reg1_data, alu_data;
     logic [31:0] write_back_data;
     logic [31:0] hd_in, hd_data;
@@ -35,6 +35,7 @@ module mips_processor(
     logic flag_wsysreg;
     logic flag_quantum_intrp;
     logic flag_sysin, flag_sysout;
+    logic flag_biosend, flag_bios_mode;
 
     pc_update_logic pc_update_logic(
         .pc_current(pc_addr),
@@ -58,6 +59,7 @@ module mips_processor(
         .flag_quantum_intrp(flag_quantum_intrp),
         .flag_sysin(flag_sysin),
         .flag_sysout(flag_sysout),
+        .flag_biosend(flag_biosend),
         .kernel_pc(kernel_pc),
         .excp_pc(excp_pc),
         .pc_in(pc_next_addr),
@@ -88,7 +90,8 @@ module mips_processor(
         .endp(flag_endp),
         .wsysreg(flag_wsysreg),
         .sysin(flag_sysin),
-        .sysout(flag_sysout)
+        .sysout(flag_sysout),
+        .biosend(flag_biosend)
     );
 
     timer timer(
@@ -114,7 +117,9 @@ module mips_processor(
         .flag_wsysreg(flag_wsysreg),
         .flag_sysin(flag_sysin),
         .flag_sysout(flag_sysout),
+        .flag_biosend(flag_biosend),
         .sys_mode(flag_sysmode),
+        .bios_mode(flag_bios_mode),
         .out_dm_base(dm_base),
         .out_kernel_pc(kernel_pc),
         .out_excp_pc(excp_pc),
@@ -125,6 +130,12 @@ module mips_processor(
     assign im_base = flag_sysmode ? 12'd2048 : 12'd0;
     assign im_read_addr = flag_sysmode ? 12'd2048 + {2'b00, pc_addr[9:0]} : {1'b0, pc_addr[10:0]};
 
+    bios_rom bios_rom(
+        .read_addr(pc_addr[8:0]),
+        .read_clk(read_clk),
+        .inst_out(bios_inst)
+    );
+
     instruction_RAM instruction_memory(
         .read_clock(read_clk),
         .write_clock(clk),
@@ -132,8 +143,10 @@ module mips_processor(
         .write_addr(alu_data[11:0]),
         .flag_instwrite(flag_instwrite),
         .inst_in(reg2_data),
-        .inst_out(inst)
+        .inst_out(im_inst)
     );
+
+    assign inst = flag_bios_mode ? bios_inst : im_inst;
 
     mux_write_reg mux_write_reg(
         .regdst(flag_regdst),
