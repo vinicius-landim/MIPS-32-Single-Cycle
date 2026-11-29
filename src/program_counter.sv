@@ -9,6 +9,7 @@ module program_counter(
 	input logic flag_sysin,
 	input logic flag_sysout,
 	input logic flag_quantum_intrp,
+	input logic flag_biosend,
 	input logic [31:0] kernel_pc,
 	input logic [31:0] excp_pc,
 	input logic [31:0] pc_in,
@@ -38,6 +39,8 @@ module program_counter(
 
 	always_ff @(posedge clk or posedge reset) begin
 		if (reset)
+			pc_out <= 32'b0;
+		else if (flag_biosend)
 			pc_out <= 32'b0;
 		else if (~halt && (~io_stall || btn_pulse))
 			if (flag_runp)
