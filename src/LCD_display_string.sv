@@ -42,7 +42,10 @@ module LCD_display_string (
                LCD_MTASK_END         = 32'd17,
                LCD_MTASK_SELECT_PROC = 32'd18,
                LCD_KERNEL_INPUT      = 32'd19,
-               LCD_KERNEL_OUTPUT     = 32'd20;
+               LCD_KERNEL_OUTPUT     = 32'd20,
+               LCD_BIOS_START        = 32'd21,
+               LCD_BIOS_LCD_TEST     = 32'd22,
+               LCD_BIOS_ERROR        = 32'd23;
  
     // ---------- arg em decimal ----------
     wire [3:0] ten_thousands_digit, thousands_digit, hundreds_digit;
@@ -182,9 +185,24 @@ module LCD_display_string (
             end
             
             LCD_KERNEL_OUTPUT: begin
-                message_text = {"Saída           ",
+                message_text = {"Saida           ",
                                 "Proc. ID:       "};
                 show_value = 1'b1;
+            end
+
+            LCD_BIOS_START: begin
+                message_text = {" -----BIOS----- ",
+                                "                "};
+            end
+
+            LCD_BIOS_LCD_TEST: begin
+                message_text = {"0000000000000000",
+                                "0000000000000000"};
+            end
+
+            LCD_BIOS_ERROR: begin
+                message_text = {"Teste Falho     ",
+                                "Reinicie o sist."};
             end
 
             default:                // codigo desconhecido: em branco
